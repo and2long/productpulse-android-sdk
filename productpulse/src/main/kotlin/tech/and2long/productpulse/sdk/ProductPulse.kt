@@ -6,6 +6,7 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import java.util.Calendar
+import java.util.TimeZone
 import java.util.UUID
 import kotlin.concurrent.thread
 
@@ -57,10 +58,11 @@ class ProductPulse(context: Context, private val sourceKey: String) {
     private fun reportActiveIfNeeded() {
         if (isAutomaticallyReporting) return
         if (preferences.contains(lastReportKey)) {
-            val lastReport = Calendar.getInstance().apply {
+            val timeZone = TimeZone.getTimeZone("Asia/Shanghai")
+            val lastReport = Calendar.getInstance(timeZone).apply {
                 timeInMillis = preferences.getLong(lastReportKey, 0)
             }
-            val today = Calendar.getInstance()
+            val today = Calendar.getInstance(timeZone)
             if (lastReport[Calendar.ERA] == today[Calendar.ERA] &&
                 lastReport[Calendar.YEAR] == today[Calendar.YEAR] &&
                 lastReport[Calendar.DAY_OF_YEAR] == today[Calendar.DAY_OF_YEAR]

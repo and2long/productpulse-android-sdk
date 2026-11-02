@@ -20,7 +20,7 @@ import tech.and2long.productpulse.sdk.ProductPulseException
 // 在 Application.onCreate 主线程创建并持有实例，Activity 恢复时按日期上报日活。
 val pulse = ProductPulse(context = applicationContext, sourceKey = "pp_live_your_android_key")
 
-// 按需强制上报日活，不受本地日期去重限制；回调在主线程执行。
+// 按需强制上报日活，不受日期去重限制；回调在主线程执行。
 pulse.reportActive { result ->
     result.onSuccess {
         println("活跃上报成功")
@@ -57,9 +57,9 @@ SDK 已解析响应，无需宿主解析 JSON。成功回调没有额外数据�
 
 SDK 使用系统 ActivityLifecycleCallbacks，在 Activity 的 onResume（冷启动或回到前台）时检查日活，不新增第三方依赖。页面切换也可能触发检查，但同日成功上报后会跳过。同一实例自动请求期间忽略重复事件。若在已经获得窗口焦点的 Activity 中初始化，也立即检查；使用 Application Context 时应在 Activity 首次恢复前完成初始化。
 
-每个 App 使用一个数据源。成功后将请求发起时间保存到 `productpulse` SharedPreferences 的固定 Key `productpulse.lastActiveReport`，由宿主 App 自动隔离，更换 Source Key 沿用已有时间。按设备当前日历和时区比较日期，同日激活或冷启动跳过，跨天激活重新上报。失败不更新时间，下次恢复时可再次尝试，不定时重试。手动 reportActive 始终发送请求，成功后同样更新时间。
+每个 App 使用一个数据源。成功后将请求发起时间保存到 `productpulse` SharedPreferences 的固定 Key `productpulse.lastActiveReport`，由宿主 App 自动隔离，更换 Source Key 沿用已有时间。日期固定按 `Asia/Shanghai`（UTC+8）比较，不随设备时区变化，与后端一致；已有时间戳无需迁移。同日激活或冷启动跳过，跨天激活重新上报。失败不更新时间，下次恢复时可再次尝试，不定时重试。手动 reportActive 始终发送请求，成功后同样更新时间。
 
-持续活跃跨天不会触发生命周期事件，可按需手动调用 reportActive；设备时区与服务端产品时区不同时，日期边界可能不同。请求跨午夜结束时保留请求发起日期，让次日恢复仍可上报。
+持续活跃跨天不会触发生命周期事件，可按需手动调用 reportActive。请求跨午夜结束时保留请求发起日期，让次日恢复仍可上报。
 
 初始化接收 context 和 sourceKey，服务地址固定。SDK 使用 context.applicationContext 读写匿名 ID，不持有传入的 Activity，也不注册 ContentProvider。清单自动合并 INTERNET 权限，不申请广告 ID 或后台权限。完整示例见 `examples/AppAnalytics.kt`。
 
