@@ -1,32 +1,75 @@
 package tech.and2long.productpulse.sdk
 
+import android.app.Activity
+import android.app.Application
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import java.util.Calendar
 import java.util.UUID
 import kotlin.concurrent.thread
 
 /** Create and use on the main thread, preferably from Application.onCreate. */
-class ProductPulse(context: Context, sourceKey: String) {
+class ProductPulse(context: Context, private val sourceKey: String) {
+    companion object {
+        private var automaticReporter: ProductPulse? = null
+    }
+
     private val handler = Handler(Looper.getMainLooper())
     private val client = CollectorClient(sourceKey)
+    private val preferences = context.applicationContext.getSharedPreferences(
+        "productpulse",
+        Context.MODE_PRIVATE
+    )
+    private val lastReportKey = "productpulse.lastActiveReport"
+    private var isAutomaticallyReporting = false
     val distinctId: String
 
     init {
         requireMainThread()
-        val preferences = context.applicationContext.getSharedPreferences(
-            "productpulse",
-            Context.MODE_PRIVATE
-        )
+        val current = automaticReporter
+        require(current == null || current.sourceKey == sourceKey) {
+            "ProductPulse already uses another source key"
+        }
         val key = "activeReporter.distinctID"
         distinctId = preferences.getString(key, null)?.takeIf { it.isNotEmpty() }
             ?: UUID.randomUUID().toString().also { preferences.edit().putString(key, it).apply() }
-        reportActive()
+        if (current == null) {
+            ApplicationActivityObserver(context.applicationContext as Application) {
+                reportActiveIfNeeded()
+            }
+            automaticReporter = this
+        }
+        if (context is Activity && context.hasWindowFocus()) {
+            automaticReporter?.reportActiveIfNeeded()
+        }
     }
 
     fun reportActive(completion: (Result<Unit>) -> Unit = {}) {
         requireMainThread()
-        submit("active", { mapOf("distinct_id" to distinctId) }, completion)
+        val reportTime = System.currentTimeMillis()
+        submit("active", { mapOf("distinct_id" to distinctId) }) { result ->
+            if (result.isSuccess) preferences.edit().putLong(lastReportKey, reportTime).apply()
+            completion(result)
+        }
+    }
+
+    private fun reportActiveIfNeeded() {
+        if (isAutomaticallyReporting) return
+        if (preferences.contains(lastReportKey)) {
+            val lastReport = Calendar.getInstance().apply {
+                timeInMillis = preferences.getLong(lastReportKey, 0)
+            }
+            val today = Calendar.getInstance()
+            if (lastReport[Calendar.ERA] == today[Calendar.ERA] &&
+                lastReport[Calendar.YEAR] == today[Calendar.YEAR] &&
+                lastReport[Calendar.DAY_OF_YEAR] == today[Calendar.DAY_OF_YEAR]
+            ) {
+                return
+            }
+        }
+        isAutomaticallyReporting = true
+        reportActive { isAutomaticallyReporting = false }
     }
 
     fun submitFeedback(

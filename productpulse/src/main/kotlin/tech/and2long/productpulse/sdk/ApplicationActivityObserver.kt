@@ -1,0 +1,28 @@
+package tech.and2long.productpulse.sdk
+
+import android.app.Activity
+import android.app.Application
+import android.os.Bundle
+
+internal class ApplicationActivityObserver(
+    application: Application,
+    private val onResume: () -> Unit
+) : Application.ActivityLifecycleCallbacks {
+    init {
+        application.registerActivityLifecycleCallbacks(this)
+    }
+
+    override fun onActivityResumed(activity: Activity) = onResume()
+
+    override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) = Unit
+
+    override fun onActivityStarted(activity: Activity) = Unit
+
+    override fun onActivityPaused(activity: Activity) = Unit
+
+    override fun onActivityStopped(activity: Activity) = Unit
+
+    override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
+
+    override fun onActivityDestroyed(activity: Activity) = Unit
+}
