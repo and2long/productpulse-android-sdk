@@ -4,14 +4,32 @@ Android library，API 23+，JDK 17，AGP 8.7.3 / Kotlin 2.0.21 / Gradle 8.9。�
 
 匿名 ID 保存在名为 `productpulse` 的 SharedPreferences 中，固定 Key 为 `activeReporter.distinctID`，不包含 Source Key。已有值时复用，没有值时生成 UUID；更换 Source Key 不会更换匿名 ID。
 
-Android Studio 打开本目录。其他项目本地接入时，在宿主 `settings.gradle.kts` 添加：
+Android Studio 打开本目录。通过 JitPack 远程接入时，在宿主 `settings.gradle.kts` 添加 JitPack 仓库：
+
+```kotlin
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+        maven { url = uri("https://jitpack.io") }
+    }
+}
+```
+
+宿主模块添加依赖：
+
+```kotlin
+implementation("com.github.and2long:productpulse-android-sdk:v1.0.0")
+```
+
+其他项目本地接入时，在宿主 `settings.gradle.kts` 添加：
 
 ```kotlin
 include(":productpulse")
 project(":productpulse").projectDir = file("<本目录绝对路径>/productpulse")
 ```
 
-宿主模块添加 `implementation(project(":productpulse"))`。预留 Maven 发布坐标 `tech.and2long.productpulse:productpulse-sdk:0.1.0`，当前尚未发布到 Maven 仓库。
+宿主模块添加 `implementation(project(":productpulse"))`。
 
 ```kotlin
 import tech.and2long.productpulse.sdk.ProductPulse

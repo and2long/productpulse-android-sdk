@@ -4,8 +4,18 @@ plugins {
     id("maven-publish")
 }
 
-group = "tech.and2long.productpulse"
-version = "0.1.0"
+val isJitPack = System.getenv("JITPACK") == "true"
+
+group = if (isJitPack) {
+    System.getenv("GROUP") ?: "com.github.and2long"
+} else {
+    "tech.and2long.productpulse"
+}
+version = if (isJitPack) {
+    System.getenv("VERSION") ?: "1.0.0"
+} else {
+    "1.0.0"
+}
 
 android {
     namespace = "tech.and2long.productpulse.sdk"
@@ -29,7 +39,9 @@ afterEvaluate {
         publications {
             register<MavenPublication>("release") {
                 from(components["release"])
-                artifactId = "productpulse-sdk"
+                groupId = project.group.toString()
+                artifactId = if (isJitPack) "productpulse-android-sdk" else "productpulse-sdk"
+                version = project.version.toString()
             }
         }
     }
