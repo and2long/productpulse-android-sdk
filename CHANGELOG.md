@@ -1,5 +1,9 @@
 # 更新记录
 
+## 1.1.0
+
+- 日活上报和用户反馈自动携带 5 个公共参数：`manufacturer`、`brand`、`model`、`os_version`、`app_version`。
+
 ## 1.0.0
 
 - 日活日期固定使用 Asia/Shanghai（UTC+8），与后端对齐，不受设备时区影响。

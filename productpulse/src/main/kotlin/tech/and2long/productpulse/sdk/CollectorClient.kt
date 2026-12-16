@@ -4,9 +4,12 @@ import java.net.HttpURLConnection
 import java.net.URI
 import org.json.JSONObject
 
-internal class CollectorClient(private val sourceKey: String) {
+internal class CollectorClient(
+    private val sourceKey: String,
+    private val commonFields: Map<String, String> = emptyMap()
+) {
     fun post(endpoint: String, fields: Map<String, String>) {
-        val payload = JSONObject(fields)
+        val payload = JSONObject(commonFields + fields)
             .put("source_key", sourceKey)
         val connection = URI("https://productpulse.and2long.tech/api/$endpoint")
             .toURL().openConnection() as HttpURLConnection

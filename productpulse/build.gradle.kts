@@ -12,9 +12,9 @@ group = if (isJitPack) {
     "tech.and2long.productpulse"
 }
 version = if (isJitPack) {
-    System.getenv("VERSION") ?: "1.0.0"
+    System.getenv("VERSION") ?: "1.1.0"
 } else {
-    "1.0.0"
+    "1.1.0"
 }
 
 android {

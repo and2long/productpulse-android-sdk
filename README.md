@@ -19,7 +19,7 @@ dependencyResolutionManagement {
 宿主模块添加依赖：
 
 ```kotlin
-implementation("com.github.and2long:productpulse-android-sdk:v1.0.0")
+implementation("com.github.and2long:productpulse-android-sdk:v1.1.0")
 ```
 
 其他项目本地接入时，在宿主 `settings.gradle.kts` 添加：

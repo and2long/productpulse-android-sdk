@@ -17,7 +17,7 @@ class ProductPulse(context: Context, private val sourceKey: String) {
     }
 
     private val handler = Handler(Looper.getMainLooper())
-    private val client = CollectorClient(sourceKey)
+    private val client = CollectorClient(sourceKey, DeviceContext.commonFields(context.applicationContext))
     private val preferences = context.applicationContext.getSharedPreferences(
         "productpulse",
         Context.MODE_PRIVATE
